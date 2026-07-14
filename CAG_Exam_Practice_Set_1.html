@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAG Exams Practice Hub</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .custom-radio:checked + label {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen flex flex-col">
+
+    <header class="bg-blue-900 text-white shadow-md py-4 px-6 sticky top-0 z-10 flex justify-between items-center">
+        <div>
+            <h1 class="text-xl font-bold tracking-wide">CAG EXAM PRACTICE PORTAL</h1>
+            
+            <div id="header-metadata">
+                <p class="text-xs text-blue-200">Live Mock Assessment with Negative Marking</p>
+                <p class="text-xs text-blue-200">By AFTAB ALAM KHAN, Assistant Audit Officer</p>
+            </div>
+        </div>
+        <div id="timer-box" class="bg-blue-800 border border-blue-700 px-4 py-2 rounded-lg text-center font-mono hidden">
+            <span class="text-xs text-blue-300 block uppercase tracking-wider">Time Left</span>
+            <span id="timer" class="text-xl font-bold text-yellow-400">15:00</span>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+        
+        <div id="login-screen" class="max-w-md w-full mx-auto bg-white rounded-xl shadow-md border border-gray-100 p-6 md:p-8">
+            <div class="text-center mb-6">
+                <h2 id="login-screen-exam-title" class="text-xl font-black text-blue-900 uppercase tracking-tight"></h2>
+                <p id="login-screen-exam-sub" class="text-xs font-semibold text-blue-600 mt-0.5 mb-4"></p>
+                
+                <hr class="border-gray-100 my-3">
+                <h3 class="text-lg font-bold text-gray-800">Candidate Login</h3>
+                <p class="text-sm text-gray-500 mt-1">Please enter your credentials to begin the CBT mock assessment.</p>
+            </div>
+            
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Candidate Full Name</label>
+                    <input type="text" id="student-name" placeholder="Enter your full name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Roll Number / Student ID</label>
+                    <input type="text" id="student-roll" placeholder="Enter your roll number" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 text-xs text-amber-800 space-y-1 mb-6">
+                <strong class="text-amber-900 block font-bold mb-1">Instructions for Candidate:</strong>
+                <p>• The test contains dynamic multiple choice questions based on the syllabus of Revenue Audit Exam - 2.</p>
+                <p>• Total Duration allocated is 15 minutes.</p>
+                <p>• Negative marking scheme of 0.25 marks applies to all wrong choices.</p>
+                <p>• Do not close or refresh the browser interface during active testing.</p>
+            </div>
+
+            <button onclick="startAssessment()" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow transition text-center cursor-pointer">
+                Sign In & Begin Test
+            </button>
+        </div>
+
+        <div id="main-layout" class="hidden grid grid-cols-1 lg:grid-cols-4 gap-6">
+            
+            <div id="quiz-screen" class="lg:col-span-3 bg-white rounded-xl shadow-md p-6 border border-gray-100 flex flex-col justify-between">
+                <div>
+                    <div class="w-full bg-gray-200 h-2 rounded-full mb-6">
+                        <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+
+                    <div class="text-sm font-semibold text-blue-600 uppercase tracking-wider mb-2">
+                        Question <span id="current-q-num">1</span> of <span id="total-q-num">10</span>
+                    </div>
+
+                    <h2 id="question-text" class="text-lg md:text-xl font-bold text-gray-800 mb-6">
+                        Loading question data...
+                    </h2>
+
+                    <div id="options-container" class="space-y-3 mb-8">
+                        </div>
+                </div>
+
+                <div class="flex flex-wrap justify-between items-center gap-4 border-t border-gray-100 pt-6">
+                    <div class="flex gap-2">
+                        <button id="prev-btn" onclick="prevQuestion()" class="px-4 py-2 bg-slate-100 border border-slate-300 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed">
+                            &larr; Previous
+                        </button>
+                        <button id="next-btn" onclick="nextQuestion()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition">
+                            Save & Next &rarr;
+                        </button>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button id="review-btn" onclick="toggleMarkForReview()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-lg transition shadow-sm text-sm">
+                            ⭐ Mark for Review
+                        </button>
+                        <button id="submit-btn" onclick="endQuiz()" class="hidden px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg transition shadow">
+                            Submit Assessment
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="status-panel" class="lg:col-span-1 bg-white rounded-xl shadow-md p-4 border border-gray-100 h-fit space-y-4">
+                <div>
+                    <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">Assessment Matrix</h3>
+                    
+                    <div id="question-grid" class="grid grid-cols-5 gap-2 mb-4">
+                        </div>
+
+                    <div class="space-y-1.5 text-xs pb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded bg-emerald-500 block"></span>
+                            <span class="text-gray-600 font-medium">Answered</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded bg-amber-500 block"></span>
+                            <span class="text-gray-600 font-medium">Marked for Review</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded bg-blue-100 border border-blue-300 block"></span>
+                            <span class="text-gray-600 font-medium">Unattempted</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-100 pt-4">
+                    <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-3">Live Progress Summary</h4>
+                    <div class="bg-gray-50 border border-gray-100 rounded-lg p-3 text-xs space-y-2.5 font-medium text-gray-700">
+                        <div class="flex justify-between items-center">
+                            <span>Total No. of Questions:</span>
+                            <span id="summary-total" class="font-bold text-gray-900 bg-gray-200 px-2 py-0.5 rounded">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Number of Questions attempted:</span>
+                            <span id="summary-attempted" class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>Number of Questions Marked for Review:</span>
+                            <span id="summary-review" class="font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">0</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>No. of Questions not answered:</span>
+                            <span id="summary-unanswered" class="font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hidden space-y-6">
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100 text-center">
+                <h2 class="text-2xl font-bold text-gray-800 mb-1">RAE-2 Practice Scorecard</h2>
+                <p id="candidate-meta" class="text-blue-700 font-medium text-sm mb-4"></p>
+                <p class="text-gray-500 text-xs mb-6">Calculated using standardized 0.25 negative marking penalty constraints.</p>
+                
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-3xl mx-auto">
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                        <span class="text-xs text-blue-600 font-bold uppercase block">Net Score</span>
+                        <span id="score-val" class="text-2xl font-black text-blue-900">0.00</span>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-lg border border-emerald-100">
+                        <span class="text-xs text-emerald-600 font-bold uppercase block">Correct (+1)</span>
+                        <span id="correct-val" class="text-2xl font-bold text-emerald-800">0</span>
+                    </div>
+                    <div class="bg-rose-50 p-4 rounded-lg border border-rose-100">
+                        <span class="text-xs text-rose-600 font-bold uppercase block">Wrong (-0.25)</span>
+                        <span id="incorrect-val" class="text-2xl font-bold text-rose-800">0</span>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-lg border border-amber-100">
+                        <span class="text-xs text-amber-600 font-bold uppercase block">Left (0)</span>
+                        <span id="unanswered-val" class="text-2xl font-bold text-amber-800">0</span>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-100 col-span-2 md:col-span-1">
+                        <span class="text-xs text-gray-600 font-bold uppercase block">Accuracy</span>
+                        <span id="accuracy-val" class="text-2xl font-bold text-gray-800">0%</span>
+                    </div>
+                </div>
+
+                <button onclick="window.location.reload()" class="mt-6 px-5 py-2 bg-gray-880 hover:bg-gray-900 text-white font-medium rounded-lg text-sm transition">
+                    Restart Assessment Loop
+                </button>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+                <h3 class="text-lg font-bold text-gray-800 border-b border-gray-100 pb-3 mb-4">Detailed Solutions & Review Ledger</h3>
+                <div id="review-container" class="space-y-6">
+                    </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-gray-800 text-gray-400 py-4 text-center text-xs border-t border-gray-700 mt-auto">
+        &copy; 2026 Interactive Assessment Engine. Designed by A. A. Khan, AAO for Competitive Examination Practice.
+    </footer>
+
+    <script>
+        // ==========================================
+        // 🏷️ ASSESSMENT BRAND CONFIGURATION (EDIT HERE)
+        // ==========================================
+        const examMainTitle = "REVENUE AUDIT EXAMINATION (RAE-2)";
+        const examPaperSubtext = "Part-I: Goods & Service Tax (40 Marks)";
+
+        const quizData = [
+            {
+                question: "Which of the following supplies is completely outside the scope of the levy of CGST under Section 9(1)?",
+                options: ["Tobacco and tobacco products", "Alcoholic liquor for human consumption", "Petroleum crude and High-speed diesel", "Aerated water and pan masala"],
+                correct: 1, 
+                explanation: "Section 9(1) of the CGST Act explicitly excludes alcoholic liquor for human consumption from the levy of GST. To tax alcohol under GST, a constitutional amendment would be required."
+            },
+            {
+                question: "Section 9(3) and Section 9(4) of the CGST Act deal with which mechanism of tax collection?",
+                options: ["Forward Charge Mechanism (FCM)", "Tax Deduction at Source (TDS)", "Reverse Charge Mechanism (RCM)", "Composition Levy"],
+                correct: 2,
+                explanation: "Section 9(3): Covers notified goods and services (like Goods Transport Agency services, legal services by advocates, etc.) where the recipient always pays the tax under RCM. Section 9(4): Covers supplies received by a notified class of registered persons from an unregistered supplier."
+            },
+            {
+                question: "Under Section 9(1), CGST is levied on all intra-state supplies of goods or services. What is the maximum statutory rate of central tax prescribed in this subsection?",
+                options: ["12%", "14%", "20%", "40%"],
+                correct: 2,
+                explanation: "Section 9(1) states that the CGST rate shall not exceed 20%. Since GST is a dual tax, the maximum combined statutory rate for an intra-state supply would be 40% (20% CGST + 20% SGST). The current highest effective rate in practice is 28% (14% CGST + 14% SGST), but the statutory cap remains 20% for CGST."
+            },
+            {
+                question: "In respect of which of the following items is the levy of CGST deferred until recommended by the GST Council under Section 9(2)?",
+                options: ["Aviation Turbine Fuel (ATF), Motor Spirit (Petrol), Natural Gas", "Industrial alcohol, LPG, Kerosene", "Tobacco, Cigarettes, Bidi", "Opium, Indian hemp, and other narcotic drugs"],
+                correct: 0,
+                explanation: "Section 9(2) lists five petroleum products on which GST levy is temporarily deferred: Petroleum Crude, High-Speed Diesel (HSD), Motor Spirit (commonly known as Petrol), Natural Gas, and Aviation Turbine Fuel (ATF). Currently, these continue to attract State VAT and Central Excise Duty."
+            },
+            {
+                question: "As per Section 9(5) of the CGST Act, who is liable to pay tax on notified intra-state services supplied through an Electronic Commerce Operator (ECO)?",
+                options: ["The actual supplier of the service", "The registered recipient of the service", "The Electronic Commerce Operator", "Both the supplier and the ECO in equal shares"],
+                correct: 2,
+                explanation: "Section 9(5) creates a legal fiction where the ECO is treated as if they are the supplier liable for paying the tax in relation to notified services. Common examples include passenger transport services (like Ola/Uber), housekeeping/plumbing services (Urban Company), and accommodation services (Oyo/MakeMyTrip under certain conditions), as well as cloud kitchens/food delivery (Swiggy/Zomato)."
+            },
+            {
+                question: "If an Electronic Commerce Operator (ECO) liable to pay tax under Section 9(5) does not have a physical presence in the taxable territory, who is responsible for paying the tax?",
+                options: ["The ECO is exempt from Indian GST", "Any person representing such ECO in the taxable territory", "The actual service provider must register and pay", "The customer must pay under reverse charge"],
+                correct: 1,
+                explanation: "Proviso to Section 9(5) states that if an ECO does not have a physical presence in the taxable territory, any person representing such ECO for any purpose in the taxable territory shall be liable to pay tax. If there is no representative either, the ECO must appoint a person in the taxable territory for the purpose of paying tax."
+            },
+            {
+                question: "A restaurant 'Taste-In' operates inside a luxury hotel where the declared tariff for any unit of accommodation is ₹ 8,500 per day. 'Taste-In' provides restaurant services through an Electronic Commerce Operator (ECO). Who is liable to pay GST on these supplies as per Section 9(5)?",
+                options: ["The ECO and 'Taste-In' jointly.", "The Restaurant 'Taste-In'.", "The Electronic Commerce Operator.", "The Luxury Hotel owner"],
+                correct: 1,
+                explanation: "According to Notification No. 17/2021-CT (Rate), the ECO is not liable if the restaurant service is provided from premises having a declared tariff above ₹ 7,500 per day; the restaurant remains the supplier."
+            },
+            {
+                question: "Goods Transport Agency (GTA), which has not opted to pay GST under forward charge (12%), provides services to a registered factory. The freight is ₹ 20,000. The factory pays ₹ 5,000 directly to the fuel supplier on behalf of the GTA to ensure delivery. On what value must the factory pay tax under Section 9(3)?",
+                options: ["₹ 0", "₹ 20,000", "₹ 25,000", "₹ 15,000"],
+                correct: 2,
+                explanation: "Section 15(2)(b) mandates that any amount the supplier is liable to pay in relation to the supply, but which has been incurred by the recipient, must be added to the value of supply."
+            },
+            {
+                question: "Under the real estate RCM provisions of Section 9(4), a promoter is required to procure 80% of inputs and input services from registered persons. If the procurement is only 60%, and 10% of the shortfall relates to Cement, at what rate is the promoter liable to pay tax on that Cement shortfall?",
+                options: ["5%", "18%", "12%", "28%"],
+                correct: 3,
+                explanation: "As per Notification No. 07/2019-CT (Rate), any shortfall in procurement of cement from registered persons must be paid by the promoter under RCM at the applicable rate of 28%."
+            },
+            {
+                question: "An Independent Director of 'Alpha Ltd' receives a sitting fee of ₹ 50,000. The director is also an employee in another company and her total annual income is below the GST registration threshold. Who is liable to pay tax on this sitting fee?",
+                options: ["Exempt from GST.", "The Independent Director.", "Alpha Ltd.", "The Central Government."],
+                correct: 2,
+                explanation: "Under Notification No. 13/2017-CT (Rate), services provided by a director to a body corporate or company are taxable under RCM, and the registration threshold of the supplier is irrelevant."
+            },
+            {
+                question: "A cloud-based storage service provider located in the USA (not having a physical presence in India) provides storage services to an unregistered individual in India for personal use. How is the tax levied under Section 9?",
+                options: ["Reverse Charge on the individual.", "Forward Charge on the US provider.", "No GST as it is an import.", "Tax is collected by Customs."],
+                correct: 1,
+                explanation: "For OIDAR services provided to a non-taxable online recipient, the supplier (even if outside India) is liable to register and pay tax under Section 9(1) via the simplified registration scheme."
+            },
+            {
+                question: "A registered company permanently transfers computers and furniture worth ₹ 3,00,000 to an unrelated local NGO for free. The company had claimed Input Tax Credit (ITC) on these assets at the time of purchase. Under the CGST Act, 2017, how is this transaction classified?",
+                options: ["It is a supply of goods under Schedule I because ITC was claimed on the assets.", "It is a supply of services under Schedule II since it is given to a non-profit organization.", "It is not a supply because there is no transaction of money or business consideration.", "It is a non-taxable transaction as it qualifies as a CSR (Corporate Social Responsibility) donation."],
+                correct: 0,
+                explanation: "According to Entry 1 of Schedule I of the CGST Act, 2017, the permanent transfer or disposal of business assets where input tax credit has been availed on such assets is treated as a supply even if made without consideration."
+            },
+            {
+                question: "A confectioner sells a decorative Diwali gift box containing chocolates (GST rate 18%), dry fruits (GST rate 12%), and a bottle of fruit juice (GST rate 12%) for a single price of ₹ 1,500. Under the CGST Act, 2017, how should this supply be taxed?",
+                options: ["It is a composite supply; the entire box is taxed at the rate of the principal item (chocolates) at 18%.", "It is exempt from tax as it constitutes a festive seasonal hamper.", "Each item must be broken down and taxed individually at its respective rate (18%, 12%, and 12%).", "It is a mixed supply; the entire box is taxed at the highest rate among the items, which is 18%."],
+                correct: 3,
+                explanation: "Under Section 2(74) read with Section 8(b) of the CGST Act, 2017, a mixed supply comprises two or more individual supplies of goods or services made in conjunction with each other for a single price, and it is treated as a supply of that item which attracts the highest rate of tax."
+            },
+            {
+                question: "An IT consultancy firm located in Chennai, Tamil Nadu (Domestic Tariff Area) provides software services to an SEZ Unit also located within Chennai, Tamil Nadu. What is the nature of this supply and which tax is applicable?",
+                options: ["Intra-State supply; but zero-rated so CGST and SGST are levied at 0%.", "Intra-State supply; CGST and SGST of Tamil Nadu.", "Inter-State supply; IGST is applicable.", "Exempt supply; no tax is applicable as both are in the same state and SEZ transactions are exempt."],
+                correct: 2,
+                explanation: "As per Section 7(5)(b) of the IGST Act, 2017, supply of goods or services or both to or by a Special Economic Zone developer or a Special Economic Zone unit is always deemed to be a supply in the course of inter-State trade or commerce."
+            },
+            {
+                question: "Under Section 2(47) of the CGST Act, 2017, which of the following is specifically included in the definition of 'Exempt Supply'?",
+                options: ["Supplies that attract nil rate of tax, supplies wholly exempt under Section 11, and non-taxable supplies.", "Supplies that are zero-rated under Section 16 of the IGST Act.", "Only non-taxable supplies like alcoholic liquor for human consumption and petroleum crude.", "Only supplies that are wholly exempt from tax under Section 11 of the CGST Act."],
+                correct: 0,
+                explanation: "Section 2(47) of the CGST Act defines 'exempt supply' as any supply of goods or services or both which attracts nil rate of tax or which may be wholly exempt from tax under section 11, or under section 6 of the Integrated Goods and Services Tax Act, and includes non-taxable supply (such as alcohol for human consumption)."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = Array(quizData.length).fill(null);
+        let markedForReview = Array(quizData.length).fill(false);
+        let timeRemaining = 900; // 15 Minutes
+        let timerInterval;
+        let candidateName = "";
+        let candidateRoll = "";
+
+        // Pushes the Brand variables to the Login screen on structural window load
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('login-screen-exam-title').innerText = examMainTitle;
+            document.getElementById('login-screen-exam-sub').innerText = examPaperSubtext;
+        });
+
+        // Called when signing in
+        function startAssessment() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const rollInput = document.getElementById('student-roll').value.trim();
+
+            if (nameInput === "" || rollInput === "") {
+                alert("Please complete both Candidate Name and Roll Number fields to initialize.");
+                return;
+            }
+
+            candidateName = nameInput;
+            candidateRoll = rollInput;
+
+            // Injects the Custom Exam Title cleanly directly under your main bar heading
+            document.getElementById('header-metadata').innerHTML = `
+                <div class="mt-1 flex flex-col gap-0.5 border-t border-blue-800/60 pt-1">
+                    <p class="text-xs font-bold text-yellow-400 tracking-wide uppercase">${examMainTitle} &nbsp;|&nbsp; ${examPaperSubtext}</p>
+                    <p class="text-[11px] font-medium text-blue-200">Candidate: ${candidateName.toUpperCase()} &nbsp;|&nbsp; Roll No: ${candidateRoll}</p>
+                </div>
+            `;
+
+            // Shift Screen visibility
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-layout').classList.remove('hidden');
+            document.getElementById('timer-box').classList.remove('hidden');
+
+            // Initialize Setup Components
+            document.getElementById('total-q-num').innerText = quizData.length;
+            startTimer();
+            renderQuestion();
+            renderStatusGrid();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    endQuiz();
+                } else {
+                    timeRemaining--;
+                    let mins = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+                    let secs = (timeRemaining % 60).toString().padStart(2, '0');
+                    document.getElementById('timer').innerText = `${mins}:${secs}`;
+                }
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            document.getElementById('current-q-num').innerText = currentQuestionIndex + 1;
+            document.getElementById('progress-bar').style.width = `${((currentQuestionIndex + 1) / quizData.length) * 100}%`;
+            document.getElementById('question-text').innerText = currentQuestion.question;
+
+            const rBtn = document.getElementById('review-btn');
+            if (markedForReview[currentQuestionIndex]) {
+                rBtn.innerHTML = "⭐ Reviewed!";
+                rBtn.className = "px-4 py-2 bg-amber-600 text-white font-medium rounded-lg transition shadow-sm text-sm border-2 border-amber-900 cursor-pointer";
+            } else {
+                rBtn.innerHTML = "⭐ Mark for Review";
+                rBtn.className = "px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-lg transition shadow-sm text-sm cursor-pointer";
+            }
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            currentQuestion.options.forEach((option, idx) => {
+                const isChecked = userAnswers[currentQuestionIndex] === idx ? 'checked' : '';
+                
+                optionsContainer.innerHTML += `
+                    <div class="relative flex items-center">
+                        <input type="radio" name="quiz-option" id="opt-${idx}" value="${idx}" ${isChecked} 
+                               onchange="saveAnswer(${idx})" 
+                               class="custom-radio hidden peer">
+                        <label for="opt-${idx}" class="w-full p-4 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50 text-gray-700 font-medium block peer-checked:border-blue-600 peer-checked:bg-blue-50 transition">
+                            <span class="inline-block w-6 h-6 mr-3 text-center rounded-full bg-gray-100 text-gray-500 text-sm font-bold align-middle peer-checked:bg-blue-600">${String.fromCharCode(65 + idx)}</span>
+                            ${option}
+                        </label>
+                    </div>
+                `;
+            });
+
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === quizData.length - 1) {
+                document.getElementById('next-btn').classList.add('hidden');
+                document.getElementById('submit-btn').classList.remove('hidden');
+            } else {
+                document.getElementById('next-btn').classList.remove('hidden');
+                document.getElementById('submit-btn').classList.add('hidden');
+            }
+        }
+
+        function renderStatusGrid() {
+            const gridContainer = document.getElementById('question-grid');
+            gridContainer.innerHTML = '';
+
+            let attemptedCount = 0;
+            let reviewCount = 0;
+            let unansweredCount = 0;
+
+            quizData.forEach((_, idx) => {
+                let badgeColor = "bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100"; 
+                let borderStyle = "";
+
+                if (currentQuestionIndex === idx) {
+                    borderStyle = "ring-4 ring-blue-600 ring-offset-1";
+                }
+
+                if (markedForReview[idx]) {
+                    badgeColor = "bg-amber-500 text-white border-transparent hover:bg-amber-600";
+                    reviewCount++;
+                } else if (userAnswers[idx] !== null) {
+                    badgeColor = "bg-emerald-500 text-white border-transparent hover:bg-emerald-600";
+                    attemptedCount++;
+                } else {
+                    unansweredCount++;
+                }
+
+                gridContainer.innerHTML += `
+                    <button onclick="jumpToQuestion(${idx})" class="w-10 h-10 rounded-lg text-sm font-bold font-mono transition shadow-sm cursor-pointer ${badgeColor} ${borderStyle}">
+                        ${idx + 1}
+                    </button>
+                `;
+            });
+
+            // Dynamically push updates to the live side summary ledger box
+            document.getElementById('summary-total').innerText = quizData.length;
+            document.getElementById('summary-attempted').innerText = attemptedCount;
+            document.getElementById('summary-review').innerText = reviewCount;
+            document.getElementById('summary-unanswered').innerText = unansweredCount;
+        }
+
+        function saveAnswer(selectedIdx) {
+            userAnswers[currentQuestionIndex] = selectedIdx;
+            renderStatusGrid();
+        }
+
+        function toggleMarkForReview() {
+            markedForReview[currentQuestionIndex] = !markedForReview[currentQuestionIndex];
+            renderQuestion();
+            renderStatusGrid();
+        }
+
+        function jumpToQuestion(idx) {
+            currentQuestionIndex = idx;
+            renderQuestion();
+            renderStatusGrid();
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+                renderStatusGrid();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+                renderStatusGrid();
+            }
+        }
+
+        function endQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('main-layout').classList.add('hidden');
+            document.getElementById('timer-box').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            // Reset subheader back to default on exit
+            document.getElementById('header-metadata').innerHTML = `
+                <p class="text-xs text-blue-200">Assessment Complete Summary Ledger</p>
+            `;
+
+            document.getElementById('candidate-meta').innerText = `Candidate: ${candidateName} | Roll No: ${candidateRoll}`;
+
+            calculateScores();
+        }
+
+        function calculateScores() {
+            let correctCount = 0;
+            let incorrectCount = 0;
+            let unansweredCount = 0;
+
+            quizData.forEach((q, idx) => {
+                if (userAnswers[idx] === q.correct) {
+                    correctCount++;
+                } else if (userAnswers[idx] === null) {
+                    unansweredCount++;
+                } else {
+                    incorrectCount++;
+                }
+            });
+
+            const absoluteScore = (correctCount * 1) - (incorrectCount * 0.25);
+            const accuracy = (correctCount + incorrectCount) > 0 ? Math.round((correctCount / (correctCount + incorrectCount)) * 100) : 0;
+
+            document.getElementById('score-val').innerText = absoluteScore.toFixed(2);
+            document.getElementById('correct-val').innerText = correctCount;
+            document.getElementById('incorrect-val').innerText = incorrectCount;
+            document.getElementById('unanswered-val').innerText = unansweredCount;
+            document.getElementById('accuracy-val').innerText = `${accuracy}%`;
+
+            generateReviewLedger();
+        }
+
+        function generateReviewLedger() {
+            const container = document.getElementById('review-container');
+            container.innerHTML = '';
+
+            quizData.forEach((q, idx) => {
+                const userSelection = userAnswers[idx];
+                let statusBadge = `<span class="bg-amber-100 text-amber-700 px-2 py-1 rounded text-xs font-bold">UNANSWERED</span>`;
+                
+                if (userSelection === q.correct) {
+                    statusBadge = `<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded text-xs font-bold">&check; CORRECT</span>`;
+                } else if (userSelection !== null) {
+                    statusBadge = `<span class="bg-rose-100 text-rose-700 px-2 py-1 rounded text-xs font-bold">&times; INCORRECT</span>`;
+                }
+
+                let optionsListHtml = '';
+                q.options.forEach((opt, oIdx) => {
+                    let styling = "text-gray-600 bg-white border border-gray-100";
+                    if (oIdx === q.correct) {
+                        styling = "bg-emerald-50 text-emerald-900 font-semibold border-l-4 border-l-emerald-500 border border-emerald-100";
+                    } else if (oIdx === userSelection && userSelection !== q.correct) {
+                        styling = "bg-rose-50 text-rose-900 border-l-4 border-l-rose-500 border border-rose-100";
+                    }
+                    optionsListHtml += `<div class="p-3 text-sm rounded-lg ${styling}">${String.fromCharCode(65 + oIdx)}. ${opt}</div>`;
+                });
+
+                container.innerHTML += `
+                    <div class="border-b border-gray-100 pb-6 last:border-b-0 pt-4">
+                        <div class="flex justify-between items-start gap-4 mb-2">
+                            <h4 class="font-bold text-gray-800 text-base">Q${idx + 1}. ${q.question}</h4>
+                            ${statusBadge}
+                        </div>
+                        <div class="space-y-2 my-3">
+                            ${optionsListHtml}
+                        </div>
+                        <div class="bg-blue-50/70 p-4 rounded-xl border border-blue-100/50 text-sm text-blue-950 mt-2">
+                            <strong class="text-blue-800 block mb-1">Audit Solution Ledger:</strong>
+                            ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
